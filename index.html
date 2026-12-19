@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sắc Bank — Ngân hàng số & Trợ lý AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">S</div>
+      <div>
+        <div class="brand-name">Sắc Bank</div>
+        <div class="brand-sub">Ngân hàng số thông minh</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="openKeyModalBtn" type="button" class="btn btn-outline" title="Cài đặt Gemini API Key">
+        <span id="keyStatusDot" class="status-dot"></span>
+        <span>⚙️ API Key</span>
+      </button>
+      <button id="resetDemoBtn" type="button" class="btn btn-ghost" title="Khôi phục dữ liệu mẫu">
+        Đặt lại dữ liệu
+      </button>
+      <button id="mobileChatToggleBtn" type="button" class="btn btn-primary mobile-only">
+        💬 Trợ lý AI
+      </button>
+    </div>
+  </header>
+
+  <!-- Bố cục chính: Dashboard bên trái + AI Chatbot bên phải -->
+  <main class="app-shell">
+    <section class="banking-column" aria-label="Bảng điều khiển ngân hàng">
+      <!-- Thẻ số dư & Thẻ ảo -->
+      <div class="card hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label">Số dư khả dụng</div>
+            <div class="balance-row">
+              <h1 id="balanceDisplay" class="balance-amount">24.650.000 ₫</h1>
+              <button id="toggleBalanceBtn" type="button" class="icon-btn light" aria-label="Ẩn hoặc hiện số dư">
+                👁️
+              </button>
+            </div>
+          </div>
+          <div class="virtual-card">
+            <div class="vc-top">
+              <span>SẮC PLATINUM</span>
+              <span>● ●</span>
+            </div>
+            <div class="vc-number">•••• •••• •••• 8829</div>
+            <div class="vc-bottom">
+              <span>NGUYỄN MINH ANH</span>
+              <span>12/29</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-meta">
+          <div>
+            <span>Số tài khoản: </span>
+            <strong id="accountNumberText">1900882966</strong>
+            <button id="copyAccountBtn" type="button" class="link-btn">Sao chép</button>
+          </div>
+          <div class="summary-pills">
+            <span class="pill income">Thu: <strong id="totalIncomeText">0 ₫</strong></span>
+            <span class="pill expense">Chi: <strong id="totalExpenseText">0 ₫</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chuyển khoản nhanh -->
+      <div class="card">
+        <h2 class="section-title">Chuyển khoản nhanh</h2>
+        <form id="transferForm" class="transfer-grid">
+          <div class="form-group">
+            <label for="recipientInput">Người nhận / Số tài khoản</label>
+            <input id="recipientInput" type="text" placeholder="Ví dụ: Trần Gia Bảo (0901234567)" required />
+          </div>
+          <div class="form-group">
+            <label for="amountInput">Số tiền (VND)</label>
+            <input id="amountInput" type="number" min="1000" step="1000" placeholder="Ví dụ: 250000" required />
+          </div>
+          <div class="form-group full-span">
+            <label for="noteInput">Nội dung chuyển khoản</label>
+            <input id="noteInput" type="text" placeholder="Tiền ăn trưa / Chia tiền nhóm..." />
+          </div>
+          <div class="form-group full-span">
+            <p id="transferError" class="error-text" role="alert"></p>
+            <button type="submit" class="btn btn-primary full-width">Thực hiện chuyển tiền</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Quỹ tiết kiệm -->
+      <div class="card">
+        <div class="section-header">
+          <h2 class="section-title">Quỹ tiết kiệm mục tiêu</h2>
+          <span class="hint-text">Trích trực tiếp từ số dư khả dụng</span>
+        </div>
+        <div id="goalsGrid" class="goals-grid"></div>
+      </div>
+
+      <!-- Lịch sử giao dịch -->
+      <div class="card">
+        <div class="section-header wrap">
+          <h2 class="section-title">Lịch sử giao dịch</h2>
+          <input id="searchTxInput" type="search" class="search-input" placeholder="Tìm giao dịch hoặc nội dung..." />
+        </div>
+
+        <div id="categoryChips" class="chips-row" role="tablist" aria-label="Lọc theo danh mục">
+          <button type="button" class="chip active" data-category="Tất cả">Tất cả</button>
+          <button type="button" class="chip" data-category="Ăn uống">Ăn uống</button>
+          <button type="button" class="chip" data-category="Mua sắm">Mua sắm</button>
+          <button type="button" class="chip" data-category="Hóa đơn">Hóa đơn</button>
+          <button type="button" class="chip" data-category="Chuyển khoản">Chuyển khoản</button>
+          <button type="button" class="chip" data-category="Thu nhập">Thu nhập</button>
+          <button type="button" class="chip" data-category="Tiết kiệm">Tiết kiệm</button>
+        </div>
+
+        <ul id="transactionList" class="tx-list"></ul>
+      </div>
+    </section>
+
+    <!-- Cột Chatbot Gemini -->
+    <aside id="chatDrawer" class="chat-column" aria-label="Trợ lý tài chính AI">
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="chat-title-wrap">
+            <div class="ai-avatar">AI</div>
+            <div>
+              <h2 class="chat-title">Trợ lý Sắc Bank</h2>
+              <div id="chatModelBadge" class="chat-subtitle">Model: gemini-3.5-flash-lite</div>
+            </div>
+          </div>
+          <div class="chat-header-actions">
+            <button id="clearChatBtn" type="button" class="btn btn-ghost sm">Xóa chat</button>
+            <button id="closeChatMobileBtn" type="button" class="icon-btn mobile-only" aria-label="Đóng chat">✕</button>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages"></div>
+
+        <div id="quickPrompts" class="quick-prompts">
+          <button type="button" class="prompt-chip" data-prompt="Phân tích chi tiêu và số dư hiện tại của tôi.">
+            Phân tích chi tiêu
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Gợi ý kế hoạch tiết kiệm 20% thu nhập dựa trên giao dịch gần đây.">
+            Gợi ý tiết kiệm 20%
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Giải thích lãi suất kép và cách áp dụng cho quỹ tiết kiệm.">
+            Giải thích lãi kép
+          </button>
+        </div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <input
+            id="chatInput"
+            type="text"
+            placeholder="Hỏi về chi tiêu, số dư, quỹ tiết kiệm..."
+            autocomplete="off"
+            required
+          />
+          <button id="sendChatBtn" type="submit" class="btn btn-primary">Gửi</button>
+        </form>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal nhập Gemini API Key (lưu trong sessionStorage) -->
+  <div id="keyModal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+      <div class="modal-header">
+        <h3 id="keyModalTitle">Cài đặt Gemini API Key</h3>
+        <button id="closeKeyModalBtn" type="button" class="icon-btn" aria-label="Đóng">✕</button>
+      </div>
+      <p class="modal-desc">
+        API Key được lưu tạm thời trong <strong>sessionStorage</strong> của trình duyệt và tự xóa khi đóng tab. Không dán key thật nếu đang dùng máy tính công cộng.
+      </p>
+      <div class="form-group">
+        <label for="apiKeyInput">Google Gemini API Key</label>
+        <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" />
+      </div>
+      <p id="keyModalFeedback" class="helper-text"></p>
+      <div class="modal-actions">
+        <button id="removeKeyBtn" type="button" class="btn btn-ghost">Xóa key</button>
+        <button id="saveKeyBtn" type="button" class="btn btn-primary">Lưu API Key</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
