@@ -3,8 +3,8 @@
    ========================================================================== */
 
 // 1. CẤU HÌNH SUPABASE (Dán Project URL và Anon Public Key từ Supabase vào đây)
-const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL"; // Ví dụ: "https://xyzcompany.supabase.co"
-const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // Ví dụ: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+const SUPABASE_URL = "https://rwskgxsiaudwhspokmyz.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_ETokDVMwvhPe4hfEMDHz7g_Fgmkc2s-";
 const ACCOUNT_ID = "1900882966";
 
 // 2. CẤU HÌNH GEMINI AI & BỘ NHỚ
